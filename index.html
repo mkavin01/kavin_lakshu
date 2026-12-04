@@ -348,6 +348,7 @@ body.locked #lkb{display:none}
 #lkf button{flex:none;width:40px;height:40px;border:1px solid var(--line);background:none;color:var(--gold-l);cursor:pointer;display:flex;align-items:center;justify-content:center}
 #lkf button:hover,#lkf button:focus-visible{background:rgba(var(--g),.18);outline:none}
 #lkf #lks{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+.lkh #lklang{width:auto;padding:0 .65rem;font-family:var(--cin);font-size:.62rem;letter-spacing:.12em}
 #lkmic{display:none}
 #lkmic.rec{background:#c0392b;color:#fff;border-color:#c0392b;animation:breathe 1.2s infinite}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -586,12 +587,13 @@ body.locked #lkb{display:none}
   </button>
   <span class="lkai" aria-hidden="true">AI</span>
 </div>
-<div id="lkb" aria-hidden="true"><span class="cin">Lakshu · AI assistant</span><p id="lkbt"></p></div>
+<div id="lkb" aria-hidden="true"><span class="cin" id="lkbl">Lakshu · AI assistant</span><p id="lkbt"></p></div>
 
 <div id="lkp" role="dialog" aria-label="Lakshu, your AI wedding assistant" aria-hidden="true">
   <div class="lkh">
     <div class="lkav" aria-hidden="true">L</div>
-    <div class="lkt"><b>Lakshu</b><span>Your AI wedding assistant</span></div>
+    <div class="lkt"><b>Lakshu</b><span id="lksub">Your AI wedding assistant</span></div>
+    <button id="lklang" type="button" aria-label="Switch to Tamil" title="தமிழ் / English">தமிழ்</button>
     <button id="lkspk" type="button" aria-pressed="false" aria-label="Read answers aloud" title="Voice replies">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>
     </button>
@@ -987,69 +989,132 @@ $("bform").onsubmit=async e=>{
   upd();
 })();
 
-/* ===== Lakshu: rule-based wedding assistant. No server, no model: answers are built from CONFIG ===== */
+/* ===== Lakshu: wedding assistant in English + தமிழ். No server, no model: answers are built from CONFIG ===== */
 (function(){
-  /* facts that aren't in CONFIG: edit here */
-  const FACTS={groom:"Kavin",bride:"Lakshana",groomParents:"Mr. S Marimuthu & Mrs. M Thiruniraiselvi",brideParents:"Mr. T Subramanian & Mrs. P Sadhana"};
-  const CHIPS=["When is the wedding?","Muhurtham time","Reception timing","Venue & directions","Full schedule","Dress code"];
-  const TEASE=["Hi! I'm Lakshu ✦ your AI wedding assistant","How can I help you?","Ask me about the date, muhurtham or reception"];
+  /* facts that aren't in CONFIG: edit here. Please have someone from the family check the Tamil spellings. */
+  const FACTS={
+    en:{groom:"Kavin",bride:"Lakshana",gp:"Mr. S Marimuthu & Mrs. M Thiruniraiselvi",bp:"Mr. T Subramanian & Mrs. P Sadhana"},
+    ta:{groom:"கவின்",bride:"லக்ஷணா",gp:"திரு. S. மாரிமுத்து & திருமதி M. திருநிறைச்செல்வி",bp:"திரு. T. சுப்பிரமணியன் & திருமதி P. சாதனா"}
+  };
+  /* Tamil names for places, event names and dress codes (add a line here if you add a new event) */
+  const PL={
+    "Kongu Vellalar Mahal":"கொங்கு வேளாளர் மஹால்",
+    "Maniyanur, Tiruchengode":"மணியனூர், திருச்செங்கோடு",
+    "Near Maniyanur Bus stop, Tiruchengode, Tamil Nadu 637203":"மணியனூர் பேருந்து நிறுத்தம் அருகில், திருச்செங்கோடு, தமிழ்நாடு 637203",
+    "Sangagiri":"சங்ககிரி",
+    "Sirkazhinaadhar Temple":"சீர்காழிநாதர் கோயில்",
+    "Chittalandur":"சித்தாளந்தூர்",
+    "Sirkazhinaadhar Temple, Chittalandur":"சீர்காழிநாதர் கோயில், சித்தாளந்தூர்"
+  };
+  const NM={"Mehendi":"மெஹந்தி (மருதாணி)","Inai Seer":"இணை சீர்","Haldi":"ஹல்தி (மஞ்சள்)","DJ & Dance":"டிஜே & நடனம்"};
+  const DR={"Wear green 💚":"பச்சை நிறம் அணியுங்கள் 💚","Wear yellow 💛":"மஞ்சள் நிறம் அணியுங்கள் 💛","Traditional wear":"பாரம்பரிய உடை"};
+  const TM=["ஜனவரி","பிப்ரவரி","மார்ச்","ஏப்ரல்","மே","ஜூன்","ஜூலை","ஆகஸ்ட்","செப்டம்பர்","அக்டோபர்","நவம்பர்","டிசம்பர்"];
+  const TD=["ஞாயிறு","திங்கள்","செவ்வாய்","புதன்","வியாழன்","வெள்ளி","சனி"];
+
+  /* interface text */
+  const S={
+    en:{sub:"Your AI wedding assistant",ph:"Ask about the wedding…",bl:"Lakshu · AI assistant",btn:"தமிழ்",btnAria:"Switch to Tamil",fab:"Ask Lakshu, your AI wedding assistant",
+      open:"Vanakkam! 🙏 I'm Lakshu, your personal AI wedding assistant. Ask me anything about Kavin & Lakshana's wedding — or tap a question below.",
+      chips:["When is the wedding?","Muhurtham time","Reception timing","Venue & directions","Full schedule","Dress code"],
+      tease:["Hi! I'm Lakshu ✦ your AI wedding assistant","How can I help you?","Ask me about the date, muhurtham or reception"]},
+    ta:{sub:"உங்கள் AI திருமண உதவியாளர்",ph:"திருமணம் பற்றி கேளுங்கள்…",bl:"லக்ஷு · AI உதவியாளர்",btn:"EN",btnAria:"Switch to English",fab:"லக்ஷுவிடம் கேளுங்கள் — உங்கள் AI திருமண உதவியாளர்",
+      open:"வணக்கம்! 🙏 நான் லக்ஷு, உங்கள் திருமண AI உதவியாளர். கவின் & லக்ஷணா திருமணம் பற்றி எதையும் கேளுங்கள் — அல்லது கீழே உள்ள கேள்வியைத் தட்டுங்கள்.",
+      chips:["திருமணம் எப்போது?","முகூர்த்த நேரம்","வரவேற்பு நேரம்","இடம் & வழி","நிகழ்ச்சி அட்டவணை","உடை விவரம்"],
+      tease:["வணக்கம்! நான் லக்ஷு ✦ உங்கள் AI திருமண உதவியாளர்","நான் எப்படி உதவலாம்?","தேதி, முகூர்த்தம், வரவேற்பு பற்றி கேளுங்கள்"],
+      noVoice:"இந்த சாதனத்தில் தமிழ் குரல் இல்லை, அதனால் பதிலை எழுத்தில் மட்டும் காட்டுகிறேன்."}
+  };
+
+  let lang="en";
+  try{lang=localStorage.getItem("lk-lang")||((navigator.language||"").toLowerCase().startsWith("ta")?"ta":"en")}catch(_){}
+  const t=(en,ta)=>lang==="ta"?ta:en;
 
   const E=CONFIG.events,ev=n=>E.find(e=>e.name===n);
-  const fdc=iso=>fd(iso).replace(" · ",", ");
-  const mapBtn=e=>({l:"Open map",href:e.map||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.venue+", "+(e.addr||"")))});
-  const callBtn=()=>CONFIG.contactPhone?[{l:"Call the family",href:"tel:"+CONFIG.contactPhone}]:[];
-  const FALL=()=>({t:"Sorry, I'm not trained for that yet 🙏 I only know what's on this invitation. Please contact the family for anything else.",b:callBtn()});
+  const tp=s=>lang==="ta"?(PL[s]||s):s;
+  const nameShort=e=>lang==="ta"?(e.ta||NM[e.name]||e.name):e.name;
+  const nameFull=e=>lang==="ta"?nameShort(e):e.name+(e.ta?" ("+e.ta+")":"");
+  const dd=iso=>{
+    if(lang!=="ta")return fd(iso).replace(" · ",", ");
+    const d=new Date(iso+"T12:00:00+05:30");
+    return TD[d.getUTCDay()]+", "+d.getUTCDate()+" "+TM[d.getUTCMonth()]+" "+d.getUTCFullYear();
+  };
+  /* "5:30 PM onwards" -> "மாலை 5:30 மணி முதல்" */
+  const per=(h,ap)=>{h=+h;if(ap==="AM")return h<6?"அதிகாலை":"காலை";if(h===12||h<4)return "மதியம்";if(h<7)return "மாலை";return "இரவு"};
+  const t1=s=>{const m=/(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(s);return m?per(m[1],m[3].toUpperCase())+" "+m[1]+":"+m[2]:s};
+  const tmx=s=>{
+    if(lang!=="ta")return s;
+    const p=s.split(/\s[–-]\s/);
+    if(p.length===2)return t1(p[0])+" மணி முதல் "+t1(p[1])+" மணி வரை";
+    if(/onwards/i.test(s))return t1(s)+" மணி முதல்";
+    return t1(s)+" மணிக்கு";
+  };
+  const mapBtn=e=>({l:t("Open map","வரைபடம்"),href:e.map||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.venue+", "+(e.addr||"")))});
+  const calBtn=()=>({l:t("Add to calendar","நாட்காட்டியில் சேர்"),fn:()=>$("cal").click()});
+  const callBtn=()=>CONFIG.contactPhone?[{l:t("Call the family","குடும்பத்தினரை அழைக்க"),href:"tel:"+CONFIG.contactPhone}]:[];
+  const FALL=()=>({t:t("Sorry, I'm not trained for that yet 🙏 I only know what's on this invitation. Please contact the family for anything else.","மன்னிக்கவும், இதற்கு நான் இன்னும் பயிற்சி பெறவில்லை 🙏 இந்த அழைப்பிதழில் உள்ள தகவல்கள் மட்டுமே எனக்குத் தெரியும். மற்றவற்றிற்கு குடும்பத்தினரை தொடர்பு கொள்ளுங்கள்."),b:callBtn()});
   const goTo=(el,block)=>()=>{closeP();setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:block||"start"}),250)};
-  function evR(n,lead){
+  function evR(n){
     const e=ev(n);if(!e)return FALL();
-    let t=(lead||`${e.name}${e.ta?" ("+e.ta+")":""} is on`)+` ${fdc(e.d)}, ${e.time}.`;
-    if(e.venue)t+=`\nVenue: ${e.venue}${e.addr?", "+e.addr:""}.`;
-    if(e.dress)t+=`\nDress code: ${e.dress}.`;
-    return {t,b:e.venue&&e.addr?[mapBtn(e)]:[]};
+    let x;
+    if(lang==="ta"){
+      x=nameFull(e)+"\nநாள்: "+dd(e.d)+"\nநேரம்: "+tmx(e.time);
+      if(e.venue)x+="\nஇடம்: "+tp(e.venue)+(e.addr?", "+tp(e.addr):"");
+      if(e.dress)x+="\nஉடை: "+(DR[e.dress]||e.dress);
+    }else{
+      x=`${nameFull(e)} is on ${dd(e.d)}, ${e.time}.`;
+      if(e.venue)x+=`\nVenue: ${e.venue}${e.addr?", "+e.addr:""}.`;
+      if(e.dress)x+=`\nDress code: ${e.dress}.`;
+    }
+    return {t:x,b:e.venue&&e.addr?[mapBtn(e)]:[]};
   }
 
-  /* s = strong keywords (3 pts), w = weak keywords (1 pt). Earlier intents win ties. Tamil + Tanglish spellings included */
+  /* s = strong keywords (3 pts), w = weak keywords (1 pt). Earlier intents win ties. English, Tanglish and Tamil words together */
   const I=[
-    {s:["hi","hello","hey","vanakkam","வணக்கம்","namaste"],r:()=>({t:"Vanakkam! 🙏 I'm Lakshu. Ask me about the wedding date, muhurtham, reception, venue or anything on this invitation."})},
-    {s:["thanks","thank you","thankyou","nandri","நன்றி","tq"],r:()=>({t:"You're most welcome! 😊 We can't wait to celebrate with you."})},
-    {s:["help","what can you do","options","menu"],r:()=>({t:"I can tell you the wedding date, muhurtham time, every event's timing, the venue, dress codes and the family. Tap a question below or type your own 👇"})},
-    {s:["mugurtha kaal","muhurtha kaal","mugurthakaal","muhurthakaal","muhurtha kal","kaal","kal","pandhakal","முகூர்த்தக்கால்"],r:()=>evR("Mugurtha Kaal")},
-    {s:["muhurtham","mugurtham","muhurtam","muhurat","muhurta","முகூர்த்தம்","auspicious"],w:["temple","chittalandur","sirkazhinaadhar","ceremony"],r:()=>{
+    {s:["hi","hello","hey","vanakkam","namaste","வணக்கம்","ஹலோ"],r:()=>({t:t("Vanakkam! 🙏 I'm Lakshu. Ask me about the wedding date, muhurtham, reception, venue or anything on this invitation.","வணக்கம்! 🙏 நான் லக்ஷு. திருமண தேதி, முகூர்த்தம், வரவேற்பு, இடம் போன்ற எதைப்பற்றியும் கேளுங்கள்.")})},
+    {s:["thanks","thank you","thankyou","nandri","tq","நன்றி"],r:()=>({t:t("You're most welcome! 😊 We can't wait to celebrate with you.","மிக்க நன்றி! 😊 உங்களை எங்கள் திருமணத்தில் சந்திக்க ஆவலுடன் காத்திருக்கிறோம்.")})},
+    {s:["help","what can you do","options","menu","உதவி"],r:()=>({t:t("I can tell you the wedding date, muhurtham time, every event's timing, the venue, dress codes and the family. Tap a question below or type your own 👇","திருமண தேதி, முகூர்த்த நேரம், ஒவ்வொரு நிகழ்வின் நேரம், இடம், உடை விவரம், குடும்பம் பற்றி நான் சொல்வேன். கீழே உள்ள கேள்வியைத் தட்டலாம் அல்லது தட்டச்சு செய்யலாம் 👇")})},
+    {s:["parking","park","hotel","lodge","accommodation","menu","food","பார்க்கிங்","தங்கும்","தங்க","உணவு","மெனு"],r:()=>FALL()},   /* topics the invitation does not cover */
+    {s:["mugurtha kaal","muhurtha kaal","mugurthakaal","muhurthakaal","muhurtha kal","kaal","kal","pandhakal","முகூர்த்தக்கால்","முகூர்த்தகால்","பந்தக்கால்"],r:()=>evR("Mugurtha Kaal")},
+    {s:["muhurtham","mugurtham","muhurtam","muhurat","muhurta","auspicious","முகூர்த்த"],w:["temple","chittalandur","sirkazhinaadhar","ceremony","கோயில்","கோவில்"],r:()=>{
       const e=ev("Mugurtham");if(!e)return FALL();
-      return {t:`The muhurtham (main wedding ceremony) is on ${fdc(e.d)}, ${e.time}, at ${e.venue}, ${e.addr}.`,b:[mapBtn(e)]};}},
-    {s:["engagement","nichayathartham","nishchayathartham","betrothal","நிச்சயதார்த்தம்"],r:()=>evR("Engagement")},
-    {s:["inai seer","inaiseer","inai","seer"],r:()=>evR("Inai Seer")},
-    {s:["haldi","manjal","turmeric","மஞ்சள்"],r:()=>evR("Haldi")},
-    {s:["mehendi","mehndi","mehandi","henna","மருதாணி"],r:()=>evR("Mehendi")},
-    {s:["reception","varaverpu","வரவேற்பு","dinner","party"],r:()=>evR("Reception")},
-    {s:["dj","dance","disco"],w:["music"],r:()=>evR("DJ & Dance")},
-    {s:["how many days","days left","countdown","days remaining","remaining"],r:()=>{
+      return {t:t(`The muhurtham (main wedding ceremony) is on ${dd(e.d)}, ${e.time}, at ${e.venue}, ${e.addr}.`,
+        `முகூர்த்தம் (முக்கிய திருமண நிகழ்வு)\nநாள்: ${dd(e.d)}\nநேரம்: ${tmx(e.time)}\nஇடம்: ${tp(e.venue)}, ${tp(e.addr)}`),b:[mapBtn(e)]};}},
+    {s:["engagement","nichayathartham","nishchayathartham","betrothal","நிச்சயதார்த்தம்","நிச்சயம்"],r:()=>evR("Engagement")},
+    {s:["inai seer","inaiseer","inai","seer","இணை சீர்","இணைசீர்"],r:()=>evR("Inai Seer")},
+    {s:["haldi","manjal","turmeric","ஹல்தி","மஞ்சள்"],r:()=>evR("Haldi")},
+    {s:["mehendi","mehndi","mehandi","henna","மெஹந்தி","மெஹெந்தி","மருதாணி"],r:()=>evR("Mehendi")},
+    {s:["reception","varaverpu","dinner","party","வரவேற்பு","விருந்து"],r:()=>evR("Reception")},
+    {s:["dj","dance","disco","டிஜே","நடனம்","டான்ஸ்"],w:["music"],r:()=>evR("DJ & Dance")},
+    {s:["how many days","days left","countdown","days remaining","remaining","எத்தனை நாள்","நாட்கள் உள்ளன","நாட்கள் மீதம்"],r:()=>{
       const d=Math.ceil((target-Date.now())/864e5);
-      return {t:d>0?`Only ${d} day${d>1?"s":""} to go until the muhurtham! 🎉`:"The celebration has begun — thank you for your blessings!"};}},
-    {s:["calendar","reminder","remind","save the date","add to calendar"],r:()=>({t:"Tap below to add the celebrations to your calendar, with reminders.",b:[{l:"Add to calendar",fn:()=>$("cal").click()}]})},
-    {s:["blessing","blessings","wishes","wish","gift","aasirvad"],w:["message"],r:()=>({t:"We'd be so happy to receive your blessings 💛 Tap below to jump to the form.",b:[{l:"Send blessings",fn:goTo($("bsec"))}]})},
-    {s:["dress code","dresscode","dress","outfit","clothes"],w:["wear","colour","color"],r:()=>{
-      const l=E.filter(e=>e.dress).map(e=>`• ${e.name}: ${e.dress}`);
-      return l.length?{t:"Dress codes:\n"+l.join("\n")}:FALL();}},
-    {s:["schedule","events","programme","program","functions","itinerary","all events","timeline","agenda"],w:["time","timing","timings","list","when","all"],r:()=>({
-      t:"Here is the full schedule:\n"+E.map(e=>`• ${e.name}: ${fdc(e.d)}, ${e.time}`).join("\n"),b:[{l:"See events",fn:goTo($("evs"),"center")}]})},
-    {s:["venue","address","location","directions","where is","hall","mahal","kongu","map","route","reach","how to reach","enga"],w:["where","place","near","bus"],r:()=>({
-      t:`The celebrations are at ${CONFIG.venueName}, ${CONFIG.venueAddress}.\nThe muhurtham (wedding ceremony) is at ${CONFIG.muhurthamVenue}.`,b:[{l:"Open map",href:mapHref}]})},
-    {s:["parents","father","mother","family","groom","bride","bridegroom","who is","whose","அப்பா","அம்மா","பெற்றோர்"],w:["son","daughter","names"],r:()=>({
-      t:`Groom: ${FACTS.groom}, son of ${FACTS.groomParents}.\nBride: ${FACTS.bride}, daughter of ${FACTS.brideParents}.`})},
-    {s:["wedding date","marriage date","when is the wedding","when is the marriage","wedding day","marriage day","thirumanam","kalyanam","திருமணம்","திருமண","eppo"],w:["wedding","marriage","date","when","married","day"],r:()=>({
-      t:`${FACTS.groom} & ${FACTS.bride}'s wedding is on ${fmtL}.\nThe muhurtham is ${CONFIG.muhurthamTime} at ${CONFIG.muhurthamVenue}.\nAsk me for the full schedule to see all the celebrations.`,b:[{l:"Add to calendar",fn:()=>$("cal").click()}]})},
-    {s:["contact","phone","call","admin","whatsapp","organizer","organiser","number"],r:()=>({t:"For anything I can't answer, please contact the family directly 🙏",b:callBtn()})}
+      return {t:d>0?t(`Only ${d} day${d>1?"s":""} to go until the muhurtham! 🎉`,`முகூர்த்தத்திற்கு இன்னும் ${d} நாட்கள் உள்ளன! 🎉`):t("The celebration has begun — thank you for your blessings!","கொண்டாட்டம் தொடங்கிவிட்டது — உங்கள் ஆசிகளுக்கு நன்றி!")};}},
+    {s:["calendar","reminder","remind","save the date","add to calendar","நாட்காட்டி","காலண்டர்","நினைவூட்டல்"],r:()=>({t:t("Tap below to add the celebrations to your calendar, with reminders.","கீழே தட்டினால் நிகழ்வுகள் நினைவூட்டலுடன் உங்கள் நாட்காட்டியில் சேர்க்கப்படும்."),b:[calBtn()]})},
+    {s:["blessing","blessings","wishes","wish","gift","aasirvad","ஆசிர்வாதம்","ஆசீர்வாதம்","வாழ்த்து","ஆசி"],w:["message"],r:()=>({t:t("We'd be so happy to receive your blessings 💛 Tap below to jump to the form.","உங்கள் ஆசிகளைப் பெறுவதில் மிக்க மகிழ்ச்சி 💛 கீழே தட்டி படிவத்திற்குச் செல்லுங்கள்."),b:[{l:t("Send blessings","ஆசி அனுப்பு"),fn:goTo($("bsec"))}]})},
+    {s:["dress code","dresscode","dress","outfit","clothes","உடை","ஆடை","டிரஸ்"],w:["wear","colour","color"],r:()=>{
+      const l=E.filter(e=>e.dress).map(e=>`• ${nameShort(e)}: ${lang==="ta"?(DR[e.dress]||e.dress):e.dress}`);
+      return l.length?{t:t("Dress codes:\n","உடை விவரம்:\n")+l.join("\n")}:FALL();}},
+    {s:["schedule","events","programme","program","functions","itinerary","all events","timeline","agenda","அட்டவணை","நிகழ்ச்சி","நிகழ்வுகள்","நிகழ்வு"],w:["time","timing","timings","list","when","all","நேரம்"],r:()=>({
+      t:t("Here is the full schedule:\n","முழு நிகழ்ச்சி அட்டவணை:\n")+E.map(e=>`• ${nameShort(e)}: ${dd(e.d)}, ${tmx(e.time)}`).join("\n"),b:[{l:t("See events","நிகழ்வுகள்"),fn:goTo($("evs"),"center")}]})},
+    {s:["venue","address","location","directions","where is","hall","mahal","kongu","map","route","reach","how to reach","enga","இடம்","முகவரி","எங்கே","எங்கு","மண்டபம்","மஹால்","வழி","கொங்கு"],w:["where","place","near","bus"],r:()=>({
+      t:t(`The celebrations are at ${CONFIG.venueName}, ${CONFIG.venueAddress}.\nThe muhurtham (wedding ceremony) is at ${CONFIG.muhurthamVenue}.`,
+        `கொண்டாட்டங்கள்: ${tp(CONFIG.venueName)}, ${tp(CONFIG.venueAddress)}\nமுகூர்த்தம்: ${tp(CONFIG.muhurthamVenue)}`),b:[{l:t("Open map","வரைபடம்"),href:mapHref}]})},
+    {s:["parents","father","mother","family","groom","bride","bridegroom","who is","whose","மணமகன்","மணமகள்","பெற்றோர்","அப்பா","அம்மா","குடும்பம்"," யார்"],w:["son","daughter","names"],r:()=>{
+      const F=FACTS[lang];
+      return {t:t(`Groom: ${F.groom}, son of ${F.gp}.\nBride: ${F.bride}, daughter of ${F.bp}.`,`மணமகன்: ${F.groom}, ${F.gp} அவர்களின் மகன்.\nமணமகள்: ${F.bride}, ${F.bp} அவர்களின் மகள்.`)};}},
+    {s:["wedding date","marriage date","when is the wedding","when is the marriage","wedding day","marriage day","thirumanam","kalyanam","eppo","திருமண","கல்யாணம்"],w:["wedding","marriage","date","when","married","day","தேதி","எப்போது"],r:()=>{
+      const F=FACTS[lang],wd=dd(CONFIG.weddingStart.slice(0,10));
+      return {t:t(`${F.groom} & ${F.bride}'s wedding is on ${wd}.\nThe muhurtham is ${CONFIG.muhurthamTime} at ${CONFIG.muhurthamVenue}.\nAsk me for the full schedule to see all the celebrations.`,
+        `${F.groom} & ${F.bride} திருமணம்: ${wd}\nமுகூர்த்தம்: ${tmx(CONFIG.muhurthamTime)}, ${tp(CONFIG.muhurthamVenue)}\nஅனைத்து நிகழ்வுகளையும் அறிய "நிகழ்ச்சி அட்டவணை" என்று கேளுங்கள்.`),b:[calBtn()]};}},
+    {s:["contact","phone","call","admin","whatsapp","organizer","organiser","number","தொடர்பு","தொலைபேசி"],r:()=>({t:t("For anything I can't answer, please contact the family directly 🙏","நான் பதில் சொல்ல முடியாதவற்றிற்கு தயவுசெய்து குடும்பத்தினரை நேரடியாக தொடர்பு கொள்ளுங்கள் 🙏"),b:callBtn()})}
   ];
 
-  /* matching: lowercase, strip punctuation (keeps Tamil), tolerate small typos */
+  /* matching: lowercase, strip punctuation (keeps Tamil), tolerate small typos in English words */
   const norm=s=>" "+s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu," ").replace(/\s+/g," ").trim()+" ";
   const lev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;const d=[];for(let i=0;i<=a.length;i++)d[i]=[i];for(let j=1;j<=b.length;j++)d[0][j]=j;
     for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
-  const hit=(k,N,T)=>/[\u0080-\uFFFF]/.test(k)?N.includes(k):k.includes(" ")?N.includes(" "+k+" "):T.some(t=>t===k||(k.length>=5&&lev(t,k)<=(k.length>=8?2:1)));
+  const hit=(k,N,T)=>/[\u0080-\uFFFF]/.test(k)?N.includes(k):k.includes(" ")?N.includes(" "+k+" "):T.some(x=>x===k||(k.length>=5&&lev(x,k)<=(k.length>=8?2:1)));
   function answer(q){
     const N=norm(q),T0=N.trim().split(" ").filter(Boolean);
-    const T=T0.concat(T0.filter(t=>t.length>3&&t.endsWith("s")).map(t=>t.slice(0,-1)));
+    const T=T0.concat(T0.filter(x=>x.length>3&&x.endsWith("s")).map(x=>x.slice(0,-1)));
     let best=null,bs=0;
     I.forEach(it=>{let s=0;it.s.forEach(k=>{if(hit(k,N,T))s+=3});(it.w||[]).forEach(k=>{if(hit(k,N,T))s+=1});if(s>bs){bs=s;best=it}});
     return best&&(bs>=3||T0.length<=3)?best.r():FALL();
@@ -1057,7 +1122,7 @@ $("bform").onsubmit=async e=>{
 
   /* chat UI */
   const w=$("lkw"),fab=$("lk"),bub=$("lkb"),panel=$("lkp"),msgs=$("lkm"),inp=$("lki"),spk=$("lkspk"),mic=$("lkmic");
-  let opened=false,speakOn=false,saveVol=1,ducked=false;
+  let opened=false,speakOn=false,saveVol=1,ducked=false,noteShown=false,rec=null;
   const add=(who,html)=>{const d=document.createElement("div");d.className="lm "+who;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d};
   function botSay(r,voice){
     const d=add("bot",'<span class="dots"><i></i><i></i><i></i></span>');
@@ -1077,23 +1142,35 @@ $("bform").onsubmit=async e=>{
   }
   function ask(q,voice){
     q=q.trim();if(!q)return;
+    if(/[\u0B80-\u0BFF]/.test(q)&&lang!=="ta")setLang("ta");   /* a Tamil question gets a Tamil answer */
     add("me",esc(q));botSay(answer(q),voice);
   }
-  $("lkc").innerHTML=CHIPS.map(c=>`<button type="button">${esc(c)}</button>`).join("");
+  function setLang(l,announce){
+    lang=l;try{localStorage.setItem("lk-lang",l)}catch(_){}
+    const s=S[l];
+    $("lksub").textContent=s.sub;inp.placeholder=s.ph;$("lkbl").textContent=s.bl;
+    const lb=$("lklang");lb.textContent=s.btn;lb.setAttribute("aria-label",s.btnAria);
+    fab.setAttribute("aria-label",s.fab);
+    $("lkc").innerHTML=s.chips.map(c=>`<button type="button">${esc(c)}</button>`).join("");
+    if(announce&&panel.classList.contains("open"))add("bot",esc(s.open));
+  }
   $("lkc").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent)});
   $("lkf").addEventListener("submit",e=>{e.preventDefault();ask(inp.value);inp.value=""});
+  $("lklang").onclick=()=>setLang(lang==="ta"?"en":"ta",true);
+  setLang(lang);
 
   function openP(){
     opened=true;bub.classList.remove("show");
     panel.classList.add("open");panel.setAttribute("aria-hidden","false");fab.setAttribute("aria-expanded","true");
     w.classList.add("hide");document.body.classList.add("lkopen");
-    if(!msgs.children.length)add("bot",esc(`Vanakkam! 🙏 I'm Lakshu, your personal AI wedding assistant. Ask me anything about ${FACTS.groom} & ${FACTS.bride}'s wedding — or tap a question below.`));
+    if(!msgs.children.length)add("bot",esc(S[lang].open));
     if(matchMedia("(hover:hover)").matches)setTimeout(()=>inp.focus(),300);
   }
   function closeP(){
     panel.classList.remove("open");panel.setAttribute("aria-hidden","true");fab.setAttribute("aria-expanded","false");
     w.classList.remove("hide");document.body.classList.remove("lkopen");
     try{speechSynthesis.cancel()}catch(_){}
+    try{if(rec)rec.abort()}catch(_){}
   }
   fab.onclick=openP;bub.onclick=openP;$("lkx").onclick=closeP;
   addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.classList.contains("open"))closeP()});
@@ -1103,37 +1180,39 @@ $("bform").onsubmit=async e=>{
   function tease(){
     if(opened)return;
     if(document.body.classList.contains("locked")||document.body.classList.contains("lkopen")){setTimeout(tease,3000);return;}
-    $("lkbt").textContent=TEASE[ti++%TEASE.length];bub.classList.add("show");
+    const L=S[lang].tease;$("lkbl").textContent=S[lang].bl;$("lkbt").textContent=L[ti++%L.length];bub.classList.add("show");
     setTimeout(()=>bub.classList.remove("show"),3200);
     setTimeout(tease,6200);
   }
   setTimeout(tease,2500);
 
-  /* voice out: browser speechSynthesis (off by default; the speaker button toggles it) */
+  /* voice out: browser speechSynthesis (off by default; the speaker button toggles it). Tamil uses a ta-IN voice if the device has one */
   const syn="speechSynthesis" in window;
   if(!syn)spk.style.display="none";
   spk.onclick=()=>{speakOn=!speakOn;spk.setAttribute("aria-pressed",speakOn);if(!speakOn){try{speechSynthesis.cancel()}catch(_){}}};
-  const clean=t=>t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/[•·]/g,",").replace(/\s[–—-]\s/g," to ").replace(/\n/g,". ");
+  const clean=x=>{x=x.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/[•·]/g,",");if(lang!=="ta")x=x.replace(/\s[–—-]\s/g," to ");return x.replace(/\n/g,". ")};
   function unduck(){if(ducked){ducked=false;try{aud.volume=saveVol}catch(_){}}}
-  function speak(t,force){
+  function speak(x,force){
     if(!syn||!(speakOn||force))return;
     try{
       speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(clean(t));u.lang="en-IN";u.rate=.95;
-      const v=speechSynthesis.getVoices().find(x=>x.lang==="en-IN")||speechSynthesis.getVoices().find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
+      const vs=speechSynthesis.getVoices(),ta=lang==="ta";
+      const v=vs.find(o=>o.lang.replace("_","-").toLowerCase()===(ta?"ta-in":"en-in"))||vs.find(o=>o.lang.toLowerCase().startsWith(ta?"ta":"en"));
+      if(ta&&vs.length&&!v){if(!noteShown){noteShown=true;add("bot",esc(S.ta.noVoice))}return}
+      const u=new SpeechSynthesisUtterance(clean(x));u.lang=ta?"ta-IN":"en-IN";u.rate=.95;if(v)u.voice=v;
       if(!ducked){ducked=true;saveVol=aud.volume;aud.volume=Math.min(aud.volume,.15)}   /* lower the wedding music while Lakshu talks */
       u.onend=u.onerror=unduck;speechSynthesis.speak(u);
     }catch(_){unduck()}
   }
 
-  /* voice in: browser SpeechRecognition (Chrome / Android / Edge; hidden where unsupported) */
+  /* voice in: browser SpeechRecognition, in Tamil (ta-IN) or English (en-IN) following the language button (Chrome / Android / Edge; hidden elsewhere) */
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(SR){
-    mic.style.display="flex";let rec=null,on=false;
+    mic.style.display="flex";let on=false;
     mic.onclick=()=>{
       if(on&&rec){rec.stop();return}
       try{
-        rec=new SR();rec.lang="en-IN";rec.interimResults=false;rec.maxAlternatives=1;
+        rec=new SR();rec.lang=lang==="ta"?"ta-IN":"en-IN";rec.interimResults=false;rec.maxAlternatives=1;
         rec.onstart=()=>{on=true;mic.classList.add("rec")};
         rec.onend=()=>{on=false;mic.classList.remove("rec")};
         rec.onerror=()=>{on=false;mic.classList.remove("rec")};
