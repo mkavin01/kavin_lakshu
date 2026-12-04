@@ -319,13 +319,13 @@ body.locked #lkw,body.locked #lkb,body.locked #pill,body.lkopen #pill{display:no
 body.locked #lkb{display:none}
 #lkp{position:fixed;right:14px;bottom:14px;z-index:140;width:min(380px,calc(100vw - 28px));height:min(560px,calc(100vh - 28px));height:min(560px,calc(100dvh - 28px));display:flex;flex-direction:column;background:rgba(var(--d),.97);border:1px solid var(--gold);box-shadow:0 12px 60px rgba(0,0,0,.65),0 0 30px rgba(var(--g),.15);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transform:translateY(18px) scale(.97);transform-origin:90% 100%;transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1.2),visibility .3s}
 #lkp.open{opacity:1;visibility:visible;transform:none}
-.lkh{display:flex;align-items:center;gap:.7rem;padding:.8rem .9rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(var(--g),.12),transparent)}
+.lkh{display:flex;align-items:center;gap:.45rem;padding:.8rem .9rem;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(var(--g),.12),transparent)}
 .lkav{position:relative;flex:none;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 30% 25%,var(--gold-xl),var(--gold) 55%,var(--gold-d));color:var(--dark);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:400;font-size:1.5rem;line-height:1}
 .lkav:after{content:"";position:absolute;right:0;bottom:0;width:9px;height:9px;border-radius:50%;background:#5fd08a;border:2px solid var(--dark)}
 .lkt{flex:1;min-width:0;line-height:1.2}
 .lkt b{display:block;font-family:var(--display);font-weight:400;font-size:1.35rem;color:var(--gold-l)}
 .lkt span{font-family:var(--cin);font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
-.lkh button{flex:none;width:34px;height:34px;border:1px solid var(--line);background:none;color:var(--gold-l);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.lkh button{flex:none;width:32px;height:32px;border:1px solid var(--line);background:none;color:var(--gold-l);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem}
 .lkh button:hover,.lkh button:focus-visible{background:rgba(var(--g),.18);outline:none}
 .lkh button[aria-pressed="true"]{background:var(--gold);color:var(--dark)}
 #lkm{flex:1;overflow-y:auto;padding:.7rem .9rem;scroll-behavior:smooth}
@@ -349,7 +349,11 @@ body.locked #lkb{display:none}
 #lkf button:hover,#lkf button:focus-visible{background:rgba(var(--g),.18);outline:none}
 #lkf #lks{background:var(--gold);color:var(--dark);border-color:var(--gold)}
 .lkh #lklang{width:auto;padding:0 .65rem;font-family:var(--cin);font-size:.62rem;letter-spacing:.12em}
-#lkmic{display:none}
+.lkh #lkmus{position:relative;font-size:1.1rem;line-height:1}
+.lkh #lkmus.on{background:var(--gold);color:var(--dark)}
+.lkh #lkmus.off:after{content:"";position:absolute;width:20px;height:1.5px;background:currentColor;transform:rotate(-45deg)}
+.lkt span{display:block}
+#lkmic{display:flex}
 #lkmic.rec{background:#c0392b;color:#fff;border-color:#c0392b;animation:breathe 1.2s infinite}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
@@ -594,6 +598,7 @@ body.locked #lkb{display:none}
     <div class="lkav" aria-hidden="true">L</div>
     <div class="lkt"><b>Lakshu</b><span id="lksub">Your AI wedding assistant</span></div>
     <button id="lklang" type="button" aria-label="Switch to Tamil" title="தமிழ் / English">தமிழ்</button>
+    <button id="lkmus" type="button" class="off" aria-label="Play music" title="Music">♪</button>
     <button id="lkspk" type="button" aria-pressed="false" aria-label="Read answers aloud" title="Voice replies">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/></svg>
     </button>
@@ -1016,12 +1021,16 @@ $("bform").onsubmit=async e=>{
     en:{sub:"Your AI wedding assistant",ph:"Ask about the wedding…",bl:"Lakshu · AI assistant",btn:"தமிழ்",btnAria:"Switch to Tamil",fab:"Ask Lakshu, your AI wedding assistant",
       open:"Vanakkam! 🙏 I'm Lakshu, your personal AI wedding assistant. Ask me anything about Kavin & Lakshana's wedding — or tap a question below.",
       chips:["When is the wedding?","Muhurtham time","Reception timing","Venue & directions","Full schedule","Dress code"],
-      tease:["Hi! I'm Lakshu ✦ your AI wedding assistant","How can I help you?","Ask me about the date, muhurtham or reception"]},
+      tease:["Hi! I'm Lakshu ✦ your AI wedding assistant","How can I help you?","Ask me about the date, muhurtham or reception"],
+      listen:"Listen",musOn:"Play music",musOff:"Pause music",
+      noMic:"Voice input isn't supported in this browser. Please type your question, or open the invitation in Chrome.",micDeny:"Please allow microphone access to ask by voice."},
     ta:{sub:"உங்கள் AI திருமண உதவியாளர்",ph:"திருமணம் பற்றி கேளுங்கள்…",bl:"லக்ஷு · AI உதவியாளர்",btn:"EN",btnAria:"Switch to English",fab:"லக்ஷுவிடம் கேளுங்கள் — உங்கள் AI திருமண உதவியாளர்",
       open:"வணக்கம்! 🙏 நான் லக்ஷு, உங்கள் திருமண AI உதவியாளர். கவின் & லக்ஷணா திருமணம் பற்றி எதையும் கேளுங்கள் — அல்லது கீழே உள்ள கேள்வியைத் தட்டுங்கள்.",
       chips:["திருமணம் எப்போது?","முகூர்த்த நேரம்","வரவேற்பு நேரம்","இடம் & வழி","நிகழ்ச்சி அட்டவணை","உடை விவரம்"],
       tease:["வணக்கம்! நான் லக்ஷு ✦ உங்கள் AI திருமண உதவியாளர்","நான் எப்படி உதவலாம்?","தேதி, முகூர்த்தம், வரவேற்பு பற்றி கேளுங்கள்"],
-      noVoice:"இந்த சாதனத்தில் தமிழ் குரல் இல்லை, அதனால் பதிலை எழுத்தில் மட்டும் காட்டுகிறேன்."}
+      listen:"கேளுங்கள்",musOn:"இசையை இயக்கு",musOff:"இசையை நிறுத்து",
+      noMic:"இந்த உலாவியில் குரல் உள்ளீடு இல்லை. தட்டச்சு செய்யுங்கள் அல்லது Chrome-இல் திறந்து பாருங்கள்.",micDeny:"குரலில் கேட்க மைக்ரோஃபோன் அனுமதியை வழங்கவும்.",
+      noVoice:"இந்த சாதனத்தில் தமிழ் குரல் இல்லை, அதனால் பதிலை எழுத்தில் காட்டுகிறேன். (Android: Settings → Text-to-speech → Google → தமிழ் குரலை நிறுவலாம்.)"}
   };
 
   let lang="en";
@@ -1071,6 +1080,12 @@ $("bform").onsubmit=async e=>{
   const I=[
     {s:["hi","hello","hey","vanakkam","namaste","வணக்கம்","ஹலோ"],r:()=>({t:t("Vanakkam! 🙏 I'm Lakshu. Ask me about the wedding date, muhurtham, reception, venue or anything on this invitation.","வணக்கம்! 🙏 நான் லக்ஷு. திருமண தேதி, முகூர்த்தம், வரவேற்பு, இடம் போன்ற எதைப்பற்றியும் கேளுங்கள்.")})},
     {s:["thanks","thank you","thankyou","nandri","tq","நன்றி"],r:()=>({t:t("You're most welcome! 😊 We can't wait to celebrate with you.","மிக்க நன்றி! 😊 உங்களை எங்கள் திருமணத்தில் சந்திக்க ஆவலுடன் காத்திருக்கிறோம்.")})},
+    {s:["stop music","stop the music","turn off the music","switch off music","switch off the music","pause the music","music off","turn off music","pause music","stop the song","stop song","song off","mute","பாடலை நிறுத்து","பாட்டை நிறுத்து","இசையை நிறுத்து","பாடல் நிறுத்து","இசை நிறுத்து"],r:()=>{
+      try{aud.pause();setM(false)}catch(_){}
+      return {t:t("Music paused 🎵 Tap ♪ any time to play it again.","இசை நிறுத்தப்பட்டது 🎵 மீண்டும் கேட்க ♪ பொத்தானைத் தட்டுங்கள்."),b:[{l:t("Play music","இசையை இயக்கு"),fn:()=>mb.click()}]};}},
+    {s:["play music","play the music","turn on the music","switch on music","music on","start music","turn on music","play song","பாடலை இயக்கு","இசையை இயக்கு","பாடல் போடு","இசை போடு"],r:()=>{
+      try{aud.play().then(()=>setM(true)).catch(()=>{})}catch(_){}
+      return {t:t("Playing the wedding music 🎶","திருமண இசையை இயக்குகிறேன் 🎶"),b:[{l:t("Pause music","இசையை நிறுத்து"),fn:()=>mb.click()}]};}},
     {s:["help","what can you do","options","menu","உதவி"],r:()=>({t:t("I can tell you the wedding date, muhurtham time, every event's timing, the venue, dress codes and the family. Tap a question below or type your own 👇","திருமண தேதி, முகூர்த்த நேரம், ஒவ்வொரு நிகழ்வின் நேரம், இடம், உடை விவரம், குடும்பம் பற்றி நான் சொல்வேன். கீழே உள்ள கேள்வியைத் தட்டலாம் அல்லது தட்டச்சு செய்யலாம் 👇")})},
     {s:["parking","park","hotel","lodge","accommodation","menu","food","பார்க்கிங்","தங்கும்","தங்க","உணவு","மெனு"],r:()=>FALL()},   /* topics the invitation does not cover */
     {s:["mugurtha kaal","muhurtha kaal","mugurthakaal","muhurthakaal","muhurtha kal","kaal","kal","pandhakal","முகூர்த்தக்கால்","முகூர்த்தகால்","பந்தக்கால்"],r:()=>evR("Mugurtha Kaal")},
@@ -1128,15 +1143,14 @@ $("bform").onsubmit=async e=>{
     const d=add("bot",'<span class="dots"><i></i><i></i><i></i></span>');
     setTimeout(()=>{
       d.innerHTML=esc(r.t).replace(/\n/g,"<br>");
-      if(r.b&&r.b.length){
-        const a=document.createElement("div");a.className="acts";
-        r.b.forEach(b=>{
-          const el=document.createElement(b.href?"a":"button");el.textContent=b.l;
-          if(b.href){el.href=b.href;el.target="_blank";el.rel="noopener"}else{el.type="button";el.onclick=b.fn}
-          a.appendChild(el);
-        });
-        d.appendChild(a);
-      }
+      const a=document.createElement("div");a.className="acts";
+      (r.b||[]).forEach(b=>{
+        const el=document.createElement(b.href?"a":"button");el.textContent=b.l;
+        if(b.href){el.href=b.href;el.target="_blank";el.rel="noopener"}else{el.type="button";el.onclick=b.fn}
+        a.appendChild(el);
+      });
+      if(syn){const l=document.createElement("button");l.type="button";l.textContent="🔊 "+S[lang].listen;l.onclick=()=>speak(r.t,true,true);a.appendChild(l)}   /* tap to hear any answer */
+      if(a.children.length)d.appendChild(a);
       msgs.scrollTop=msgs.scrollHeight;speak(r.t,voice);
     },450);
   }
@@ -1150,7 +1164,7 @@ $("bform").onsubmit=async e=>{
     const s=S[l];
     $("lksub").textContent=s.sub;inp.placeholder=s.ph;$("lkbl").textContent=s.bl;
     const lb=$("lklang");lb.textContent=s.btn;lb.setAttribute("aria-label",s.btnAria);
-    fab.setAttribute("aria-label",s.fab);
+    fab.setAttribute("aria-label",s.fab);labelM();
     $("lkc").innerHTML=s.chips.map(c=>`<button type="button">${esc(c)}</button>`).join("");
     if(announce&&panel.classList.contains("open"))add("bot",esc(s.open));
   }
@@ -1186,41 +1200,48 @@ $("bform").onsubmit=async e=>{
   }
   setTimeout(tease,2500);
 
-  /* voice out: browser speechSynthesis (off by default; the speaker button toggles it). Tamil uses a ta-IN voice if the device has one */
+  /* music control inside the assistant: the ♪ button mirrors the main music button */
+  function labelM(){const lm=$("lkmus"),on=!aud.paused,x=on?S[lang].musOff:S[lang].musOn;lm.classList.toggle("on",on);lm.classList.toggle("off",!on);lm.setAttribute("aria-label",x);lm.title=x}
+  $("lkmus").onclick=()=>mb.click();
+  aud.addEventListener("play",labelM);aud.addEventListener("pause",labelM);labelM();
+
+  /* voice out: browser speechSynthesis. The speaker button reads every answer; "Listen" under an answer reads just that one. Tamil needs a ta-IN voice on the device */
   const syn="speechSynthesis" in window;
+  let VOICES=[];
+  const loadV=()=>{try{VOICES=speechSynthesis.getVoices()||[]}catch(_){}};
+  if(syn){loadV();try{speechSynthesis.addEventListener("voiceschanged",loadV)}catch(_){speechSynthesis.onvoiceschanged=loadV}}
   if(!syn)spk.style.display="none";
   spk.onclick=()=>{speakOn=!speakOn;spk.setAttribute("aria-pressed",speakOn);if(!speakOn){try{speechSynthesis.cancel()}catch(_){}}};
   const clean=x=>{x=x.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/[•·]/g,",");if(lang!=="ta")x=x.replace(/\s[–—-]\s/g," to ");return x.replace(/\n/g,". ")};
   function unduck(){if(ducked){ducked=false;try{aud.volume=saveVol}catch(_){}}}
-  function speak(x,force){
+  function speak(x,force,explicit){
     if(!syn||!(speakOn||force))return;
     try{
       speechSynthesis.cancel();
-      const vs=speechSynthesis.getVoices(),ta=lang==="ta";
+      const ta=lang==="ta",vs=VOICES.length?VOICES:speechSynthesis.getVoices();
       const v=vs.find(o=>o.lang.replace("_","-").toLowerCase()===(ta?"ta-in":"en-in"))||vs.find(o=>o.lang.toLowerCase().startsWith(ta?"ta":"en"));
-      if(ta&&vs.length&&!v){if(!noteShown){noteShown=true;add("bot",esc(S.ta.noVoice))}return}
+      if(ta&&vs.length&&!v){if(explicit||!noteShown){noteShown=true;add("bot",esc(S.ta.noVoice))}return}
       const u=new SpeechSynthesisUtterance(clean(x));u.lang=ta?"ta-IN":"en-IN";u.rate=.95;if(v)u.voice=v;
       if(!ducked){ducked=true;saveVol=aud.volume;aud.volume=Math.min(aud.volume,.15)}   /* lower the wedding music while Lakshu talks */
       u.onend=u.onerror=unduck;speechSynthesis.speak(u);
     }catch(_){unduck()}
   }
 
-  /* voice in: browser SpeechRecognition, in Tamil (ta-IN) or English (en-IN) following the language button (Chrome / Android / Edge; hidden elsewhere) */
+  /* voice in: browser SpeechRecognition in Tamil (ta-IN) or English (en-IN) following the language button. The mic is always shown; where the browser can't listen it says so */
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SR){
-    mic.style.display="flex";let on=false;
-    mic.onclick=()=>{
-      if(on&&rec){rec.stop();return}
-      try{
-        rec=new SR();rec.lang=lang==="ta"?"ta-IN":"en-IN";rec.interimResults=false;rec.maxAlternatives=1;
-        rec.onstart=()=>{on=true;mic.classList.add("rec")};
-        rec.onend=()=>{on=false;mic.classList.remove("rec")};
-        rec.onerror=()=>{on=false;mic.classList.remove("rec")};
-        rec.onresult=e=>{ask(e.results[0][0].transcript,true)};   /* asked by voice, so the answer is spoken too */
-        rec.start();
-      }catch(_){}
-    };
-  }
+  mic.style.display="flex";let on=false;
+  mic.onclick=()=>{
+    if(!SR){add("bot",esc(S[lang].noMic));return}
+    if(on&&rec){rec.stop();return}
+    try{
+      rec=new SR();rec.lang=lang==="ta"?"ta-IN":"en-IN";rec.interimResults=false;rec.maxAlternatives=1;
+      rec.onstart=()=>{on=true;mic.classList.add("rec")};
+      rec.onend=()=>{on=false;mic.classList.remove("rec")};
+      rec.onerror=e=>{on=false;mic.classList.remove("rec");if(e&&(e.error==="not-allowed"||e.error==="service-not-allowed"))add("bot",esc(S[lang].micDeny))};
+      rec.onresult=e=>{ask(e.results[0][0].transcript,true)};   /* asked by voice, so the answer is spoken too */
+      rec.start();
+    }catch(_){}
+  };
 })();
 </script>
 <script>
